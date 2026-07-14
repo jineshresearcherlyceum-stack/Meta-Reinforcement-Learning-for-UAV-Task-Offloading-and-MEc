@@ -1,0 +1,83 @@
+# =============================================================================
+# Environment Configuration
+# =============================================================================
+# Defines the UAV-MEC simulation world, channel model, task model,
+# energy model, CPU scheduling, and perception coupling parameters.
+# =============================================================================
+
+scenario:
+  name: "urban_dense"         # Scenario label
+  area_size: [1000, 1000]     # Simulation area in meters [x, y]
+  altitude_range: [50, 150]   # UAV flight altitude bounds [min, max] meters
+  num_uavs: 4                 # Number of cooperative UAVs
+  num_ground_users: 20        # Number of UE (User Equipment) nodes
+  num_mec_servers: 3          # MEC servers collocated on BSs
+  time_slot_duration: 1.0     # Duration of each time slot (seconds)
+  max_episode_steps: 500      # Steps per episode
+
+channel_model:
+  type: "air_to_ground"       # Channel model type
+  carrier_frequency: 2.0e9    # Carrier frequency in Hz (2 GHz)
+  bandwidth: 10.0e6           # System bandwidth in Hz (10 MHz)
+  noise_power_dbm: -174.0     # Thermal noise power spectral density (dBm/Hz)
+  path_loss_exponent: 2.2     # Free-space path loss exponent
+  los_probability_model: "ITU-R"   # LoS probability model
+  shadowing_std_db: 4.0       # Log-normal shadowing standard deviation (dB)
+  nakagami_m: 2               # Nakagami-m fading parameter
+  max_transmission_power_dbm: 30.0  # Maximum transmit power (dBm)
+
+task_generator:
+  arrival_rate: 0.5           # Mean task arrival rate (tasks/slot/user)
+  arrival_distribution: "poisson"   # Arrival process: poisson | uniform
+  cpu_cycles_range: [1.0e8, 1.0e10] # Required CPU cycles per task [min, max]
+  data_size_range: [0.1, 5.0]       # Task input data size in MB [min, max]
+  deadline_range: [2, 20]           # Task deadlines in time slots [min, max]
+  max_queue_length: 50        # Maximum tasks allowed in UE queue
+
+cpu_scheduler:
+  total_mec_cpu_ghz: 20.0     # Total MEC server CPU capacity (GHz)
+  cpu_allocation_granularity: 0.1   # Minimum CPU slice (GHz)
+  scheduling_policy: "dynamic"      # dynamic | round_robin | proportional
+  max_cpu_per_task_ghz: 5.0   # Upper bound per-task CPU allocation
+
+energy_model:
+  uav_propulsion_power_hover: 100.0 # Hovering power consumption (W)
+  uav_max_speed: 20.0         # Maximum UAV speed (m/s)
+  uav_battery_capacity_wh: 500.0    # UAV battery capacity (Wh)
+  communication_power_tx_w: 0.5    # Communication TX power (W)
+  computation_power_coef: 1.0e-28  # κ coefficient for dynamic power: κ·f³
+  energy_harvesting: false    # Enable energy harvesting model
+
+mobility_model:
+  type: "waypoint"            # waypoint | random_walk | gauss_markov
+  max_speed: 20.0             # UAV max speed (m/s)
+  min_speed: 5.0              # UAV minimum speed (m/s)
+  update_interval: 1          # Mobility update every N time slots
+
+perception:
+  detector_model: "yolov8n"   # Detection backbone: yolov8n | yolov8s | faster_rcnn
+  confidence_threshold: 0.5   # Detection confidence cut-off
+  frame_resolution: [640, 640]  # Input frame size [H, W]
+  fps: 10                     # Frames per second for perception task
+  cpu_coupling: true          # Enable perception-aware CPU coupling
+  perception_cpu_reserve_ghz: 2.0  # Reserved CPU for inference pipeline
+
+reward:
+  weights:
+    latency: 1.0              # Weight for task completion latency penalty
+    energy: 0.5               # Weight for energy consumption penalty
+    fairness: 0.3             # Jain's fairness index weight
+    detection_accuracy: 0.7   # Weight for perception quality reward
+    queue_overflow: 2.0       # Penalty weight for task drops
+  latency_threshold_s: 1.0    # Acceptable latency threshold (seconds)
+  max_reward: 10.0            # Reward clipping upper bound
+  min_reward: -10.0           # Reward clipping lower bound
+
+state_space:
+  include_uav_position: true
+  include_uav_battery: true
+  include_channel_state: true
+  include_task_queue: true
+  include_cpu_budget: true
+  include_perception_load: true
+  normalize: true             # Normalize observations to [-1, 1]

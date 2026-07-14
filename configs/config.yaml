@@ -1,0 +1,43 @@
+# =============================================================================
+# Dynamic Meta-Reinforcement Learning Based UAV-Assisted MEC Framework
+# Master Configuration File
+# =============================================================================
+# Project: Dynamic MetaRL UAV-MEC with Perception-Aware CPU Budget Coupling
+# Author : [Your Name]
+# Version: 1.0.0
+# Date   : 2026
+# =============================================================================
+
+project:
+  name: "Dynamic_MetaRL_UAV"
+  version: "1.0.0"
+  description: >
+    Dynamic Meta-Reinforcement Learning Based UAV-Assisted MEC Framework
+    with Perception-Aware CPU Budget Coupling for PhD Research.
+  seed: 42
+  device: "cuda"          # "cuda" | "cpu" | "mps"
+  num_workers: 4
+
+paths:
+  root: "."
+  datasets: "datasets/"
+  outputs: "outputs/"
+  results: "results/"
+  checkpoints: "outputs/checkpoints/"
+  tensorboard: "outputs/tensorboard/"
+  plots: "outputs/plots/"
+  models: "outputs/models/"
+  csv: "outputs/csv/"
+
+logging:
+  level: "INFO"           # DEBUG | INFO | WARNING | ERROR | CRITICAL
+  log_dir: "outputs/logs"
+  log_file: "run.log"
+  tensorboard: true
+  console: true
+  file: true
+
+# Include sub-configs
+includes:
+  - "training.yaml"
+  - "environment.yaml"
